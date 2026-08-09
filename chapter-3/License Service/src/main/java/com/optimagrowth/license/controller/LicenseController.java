@@ -7,6 +7,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Locale;
+
 @RestController
 @RequestMapping("/v1/organization/{organizationId}/license")
 @RequiredArgsConstructor
@@ -28,10 +30,11 @@ public class LicenseController {
     @PostMapping
     public ResponseEntity<String> createLicense(
             @PathVariable String organizationId,
-            @RequestBody License request
-    ){
+            @RequestBody License request,
+            @RequestHeader(value = "Accept-Language", required = false)Locale locale
+            ){
         return  ResponseEntity.ok(licenseService.createLicense(request,
-                organizationId));
+                organizationId,locale));
     }
 
     @DeleteMapping("/{licenseId}")

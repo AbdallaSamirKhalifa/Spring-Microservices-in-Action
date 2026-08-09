@@ -1,12 +1,18 @@
 package com.optimagrowth.license.service;
 
 import com.optimagrowth.license.model.License;
+import lombok.RequiredArgsConstructor;
+import org.apache.tomcat.jni.Local;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 
+import java.util.Locale;
 import java.util.Random;
 
 @Service
+@RequiredArgsConstructor
 public class LicenseService {
+    private final MessageSource messageSource;
 
     public License getLicense(String licenseId, String organizationId) {
         return License.builder().id(new Random().nextInt(1000))
@@ -18,12 +24,14 @@ public class LicenseService {
                 .build();
     }
 
-    public String createLicense(License license, String organizationId) {
+    public String createLicense(License license, String organizationId, Locale local) {
         String responseMessage = null;
 
         if (license != null) {
             license.setOrganizationId(organizationId);
-            responseMessage = String.format("This is the post and the object is: %s", license);
+            responseMessage = String.format(messageSource.getMessage(
+                    "license.create.message", null, local
+            ), license.toString());
         }
         return responseMessage;
     }
@@ -32,7 +40,9 @@ public class LicenseService {
         String responseMessage = null;
         if (license != null) {
             license.setOrganizationId(organizationId);
-            responseMessage = String.format("This is the put the the object is: %s", license);
+            responseMessage = String.format(messageSource.getMessage(
+                    "license.update.message", null,null
+            ), license.toString());
 
         }
         return responseMessage;
