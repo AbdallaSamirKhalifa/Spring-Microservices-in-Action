@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Locale;
 
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.linkTo;
+import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
+
 @RestController
 @RequestMapping("/v1/organization/{organizationId}/license")
 @RequiredArgsConstructor
@@ -18,7 +21,15 @@ public class LicenseController {
 
     @GetMapping("/{licenseId}")
     public ResponseEntity<License> getLicense(@PathVariable String organizationId, @PathVariable String licenseId){
-        return ResponseEntity.ok(licenseService.getLicense(licenseId, organizationId));
+        License license = licenseService.getLicense(licenseId,
+                organizationId);
+        license.add(linkTo(methodOn(LicenseController.class)
+                .getLicense(organizationId,licenseId)).withSelfRel(),
+                linkTo(methodOn(LicenseController.class).createLicense(organizationId, license, null)).withRel("createLicense"),
+                linkTo(methodOn(LicenseController.class).updateLicense(organizationId, license)).withRel("updateLicense"),
+                linkTo(methodOn(LicenseController.class).deleteLicense(organizationId, licenseId)).withRel("deleteLicense")
+                );
+        return ResponseEntity.ok(license);
     }
 
     @PutMapping
